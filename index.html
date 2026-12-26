@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AimKind • A pointing practice lab</title><link rel="stylesheet" href="style.css">
+<script defer src="model.js"></script><script defer src="lab.js"></script></head>
+<body><a class="skip" href="#replay">Skip to keyboard-friendly replay</a>
+<main><header><b><span>◎</span> AimKind</b><small>OFFLINE • NO TRACKING</small></header>
+<h1>When is a tap on 6<br>really a 5?</h1>
+<p class="intro">Try a keypad that learns where your taps land. It suggests a number or asks you to choose. It never presses a key for you.</p>
+<div class="layout">
+<section class="board"><div class="top"><span id="step"></span><button id="reset">Clear &amp; restart</button></div>
+<h2 id="prompt" aria-live="polite"></h2>
+<div id="pad" role="group" aria-label="Pointer practice grid. For keyboard use, load the example below."></div>
+<p>Tap naturally, even if you land outside a key. The highlighted number is the intended answer for this practice round.</p></section>
+<section class="feedback" aria-labelledby="last">
+<small>01 / YOUR SESSION</small><h2 id="last">What the model saw</h2>
+<div id="notice" role="status" aria-live="polite"></div>
+<div class="compare"><div>Nearest key<b id="raw">—</b></div><div>AimKind<b id="ai">—</b></div></div>
+<div id="decision"></div>
+<div class="divider"><small>KEYBOARD OR QUICK TOUR</small>
+<p>Load 18 synthetic taps and try a known near miss. This replaces your current sample.</p>
+<button id="demo">Load example &amp; replay a miss</button>
+<button id="shift">Try a direction change</button>
+<p>Coordinates stay in this tab’s memory. Clear them at any time. No account, camera or medical information needed.</p></div>
+</section></div>
+<section id="replay">
+<small>02 / REPRODUCIBLE STRESS TEST</small>
+<h2>When should the keypad stop guessing?</h2>
+<p>Run 180 synthetic taps per row. Compare the nearest key with a simple fix that subtracts the learned offset and always picks a key. Then see when AimKind asks you to choose. A wrong suggestion and a request to choose both require attention.</p>
+<label for="threshold">Minimum model score <output id="pct" for="threshold"></output></label>
+<input id="threshold" type="range" min="50" max="99" value="90" step="1" aria-describedby="reader">
+<p id="reader">Replay only. A score measures relative fit under the model. It is not a measured probability of success. The practice pad uses 90%.</p>
+<div id="results" aria-live="polite"></div>
+<p id="insight"></p>
+<details><summary>Why a direction change matters</summary>
+<p>After 90 attempts, a previously useful offset points the wrong way. A shift detector uses only completed, labeled attempts. It compares the mean error in each of two consecutive groups of four to the training offset. If both shifts exceed half a key spacing and point in a similar direction (cosine above 0.75), suggestions stop until recalibration. The triggering attempt is scored before its label is revealed.</p>
+<p>On 100 noisy simulations without any change in direction, a cutoff of 0.34 key spacings paused 34 sessions. Half a spacing paused three. Waiting for stronger evidence can miss smaller changes. These are design scenarios used in development. There has been no human trial.</p></details>
+<details><summary>Model, privacy and limits</summary>
+<p>Each target has a known center. Labeled practice taps train a Gaussian classifier by estimating a shared horizontal and vertical offset and a regularized two-dimensional covariance. All keys have equal prior weight. The model declines when the best squared Mahalanobis distance exceeds nine or the highest normalized likelihood falls below the threshold. The comparison always picks the closest center.</p>
+<p>The synthetic generator includes taps beyond the board. Practice only records presses inside the padded area. The two settings therefore differ. The simulation assumes the intended key is known after each attempt. An ordinary keyboard would need explicit correction feedback. Hand position, device changes and uneven reach may invalidate the fit. Use this only as a practice prototype.</p></details>
+</section>
+<footer>AI for Accessibility · Synthetic examples only. OpenAI ChatGPT / Codex generated the prototype, simulated data, checks and explanatory text. No user study or clinical benefit is claimed.</footer>
+</main></body></html>
